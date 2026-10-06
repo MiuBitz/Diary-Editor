@@ -1,0 +1,8 @@
+/target/
+/dist/
+
+/.npm-cache/
+/vendor/klecks/node_modules/
+/vendor/klecks/.parcel-cache/
+/vendor/klecks/dist-diary/
+
