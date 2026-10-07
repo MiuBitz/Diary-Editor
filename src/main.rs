@@ -67,7 +67,18 @@ fn entry_start(source: &str) -> Result<usize, String> {
 }
 fn insert(source: &str, entry: &Entry) -> Result<String, String> {
     let position = entry_start(source)?;
-    let json = serde_json::to_string_pretty(entry).map_err(err)?;
+    let string = |value: &str| serde_json::to_string(value).map_err(err);
+    let list = |values: &[String]| -> Result<String, String> {
+        Ok(format!(
+            "[{}]",
+            values
+                .iter()
+                .map(|value| string(value))
+                .collect::<Result<Vec<_>, _>>()?
+                .join(", ")
+        ))
+    };
+    let json = format!("    {{\n        path: {},\n        date: {},\n        tags: {},\n        notes: {},\n        links: {}\n    }}", string(&entry.path)?, string(&entry.date)?, list(&entry.tags)?, string(&entry.notes)?, list(&entry.links)?);
     Ok(format!(
         "{}\n{},{}",
         &source[..position],
@@ -85,6 +96,11 @@ fn verify_diary(path: &Path) -> Result<String, String> {
     let source = fs::read_to_string(path.join("entries.js")).map_err(err)?;
     entry_start(&source)?;
     Ok(source)
+}
+#[tauri::command]
+fn get_diary_source(storage: tauri::State<Storage>) -> Result<String, String> {
+    let _guard = storage.gate.lock().map_err(err)?;
+    verify_diary(&config(&storage)?.diary)
 }
 #[tauri::command]
 fn get_state(storage: tauri::State<Storage>) -> Result<serde_json::Value, String> {
@@ -125,7 +141,7 @@ fn save_draft(storage: tauri::State<Storage>, draft: serde_json::Value) -> Resul
 #[tauri::command]
 fn change_folder(storage: tauri::State<Storage>) -> Result<Option<String>, String> {
     let picked = rfd::FileDialog::new()
-        .set_title("Choose Miu Diary (only needed when moving the project)")
+        .set_title("Choose diary folder (only needed when moving the project)")
         .pick_folder();
     if let Some(path) = picked {
         verify_diary(&path)?;
@@ -147,7 +163,12 @@ impl Drop for FileLock {
         let _ = fs::remove_file(&self.0);
     }
 }
-fn save_to_diary(diary: &Path, mut entry: Entry, image: &str) -> Result<String, String> {
+fn save_to_diary(
+    diary: &Path,
+    mut entry: Entry,
+    image: &str,
+    formatting: Option<(&str, &str)>,
+) -> Result<String, String> {
     if chrono::NaiveDate::parse_from_str(&entry.date, "%Y-%m-%d")
         .map_err(err)?
         .format("%Y-%m-%d")
@@ -174,6 +195,14 @@ fn save_to_diary(diary: &Path, mut entry: Entry, image: &str) -> Result<String, 
     let _file_lock = FileLock(lock_path);
     drop(lock);
     let original = verify_diary(diary)?;
+    let formatted = if let Some((expected, formatted)) = formatting {
+        if original != expected {
+            return Err("entries.js changed during formatting. Please retry.".into());
+        }
+        formatted
+    } else {
+        &original
+    };
     let month = diary
         .join("img")
         .join(&entry.date[..4])
@@ -197,21 +226,7 @@ fn save_to_diary(diary: &Path, mut entry: Entry, image: &str) -> Result<String, 
         number += 1;
     };
     entry.path = format!("img/{}/{}/{name}", &entry.date[..4], &entry.date[5..7]);
-    let updated = insert(&original, &entry)?;
-    let backups = diary.join(".journal-backups");
-    fs::create_dir_all(&backups).map_err(err)?;
-    let backup = backups.join(format!(
-        "entries-{}-{}.js",
-        chrono::Local::now().format("%Y%m%d-%H%M%S-%f"),
-        std::process::id()
-    ));
-    let mut file = OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(backup)
-        .map_err(err)?;
-    file.write_all(original.as_bytes()).map_err(err)?;
-    file.sync_all().map_err(err)?;
+    let updated = insert(formatted, &entry)?;
     let image_path = month.join(name);
     let mut file = OpenOptions::new()
         .write(true)
@@ -238,9 +253,16 @@ fn save_entry(
     storage: tauri::State<Storage>,
     entry: Entry,
     image: String,
+    source: String,
+    formatted_source: String,
 ) -> Result<String, String> {
     let _guard = storage.gate.lock().map_err(err)?;
-    save_to_diary(&config(&storage)?.diary, entry, &image)
+    save_to_diary(
+        &config(&storage)?.diary,
+        entry,
+        &image,
+        Some((&source, &formatted_source)),
+    )
 }
 #[tauri::command]
 fn export_drawing(image: String, date: String) -> Result<Option<String>, String> {
@@ -288,13 +310,14 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             get_state,
+            get_diary_source,
             save_draft,
             change_folder,
             save_entry,
             export_drawing
         ])
         .run(tauri::generate_context!())
-        .expect("Unable to start Miu Diary Editor");
+        .expect("Unable to start Journal Editor");
 }
 #[cfg(test)]
 mod tests {
@@ -315,8 +338,12 @@ mod tests {
         let start = entry_start(source).unwrap();
         let addition = updated[start..].trim_start();
         let end = addition.find("},").unwrap() + 1;
-        let decoded: Entry = serde_json::from_str(&addition[..end]).unwrap();
-        assert_eq!(decoded.notes, entry.notes);
+        assert!(addition[..end].contains(&format!(
+            "notes: {}",
+            serde_json::to_string(&entry.notes).unwrap()
+        )));
+        assert!(addition.contains("tags: [\"Journal\"]"));
+        assert!(!addition.contains("\"path\":"));
         assert!(entry_start("let other = [];").is_err());
     }
 }
@@ -325,7 +352,7 @@ mod tests {
 mod file_tests {
     use super::*;
     #[test]
-    fn saves_images_entries_and_backups_without_touching_real_diary() {
+    fn saves_images_and_entries_without_backups_or_touching_real_diary() {
         let fixture = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
             .join("target")
             .join(format!(
@@ -353,9 +380,9 @@ mod file_tests {
             notes: "සිංහල\n\"quote\" \\".into(),
             links: vec!["https://example.com".into()],
         };
-        let first = save_to_diary(&fixture, entry.clone(), &image).unwrap();
+        let first = save_to_diary(&fixture, entry.clone(), &image, None).unwrap();
         assert_eq!(first, "img/2099/12/2099_12_31_1.webp");
-        let second = save_to_diary(&fixture, entry.clone(), &image).unwrap();
+        let second = save_to_diary(&fixture, entry.clone(), &image, None).unwrap();
         assert_eq!(second, "img/2099/12/2099_12_31_2.webp");
         let updated = fs::read_to_string(fixture.join("entries.js")).unwrap();
         assert!(updated.contains(&first) && updated.contains(&second));
@@ -364,17 +391,12 @@ mod file_tests {
             fs::read(fixture.join(first)).unwrap(),
             b"RIFF\x04\x00\x00\x00WEBP"
         );
-        assert_eq!(
-            fs::read_dir(fixture.join(".journal-backups"))
-                .unwrap()
-                .count(),
-            2
-        );
+        assert!(!fixture.join(".journal-backups").exists());
         assert!(!fixture.join(".journal-save.lock").exists());
         let before = fs::read(fixture.join("entries.js")).unwrap();
         let mut invalid = entry;
         invalid.date = "2099-02-30".into();
-        assert!(save_to_diary(&fixture, invalid, &image).is_err());
+        assert!(save_to_diary(&fixture, invalid, &image, None).is_err());
         assert_eq!(fs::read(fixture.join("entries.js")).unwrap(), before);
         fs::write(fixture.join(".journal-save.lock"), "").unwrap();
         let locked = Entry {
@@ -384,7 +406,7 @@ mod file_tests {
             notes: String::new(),
             links: vec![],
         };
-        assert!(save_to_diary(&fixture, locked, &image).is_err());
+        assert!(save_to_diary(&fixture, locked, &image, None).is_err());
         assert_eq!(fs::read(fixture.join("entries.js")).unwrap(), before);
         assert_eq!(
             fs::read_to_string(real.join("entries.js")).unwrap(),
