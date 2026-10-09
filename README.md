@@ -15,6 +15,8 @@ The workspace keeps Klecks' dark surround, color controls, first pen brush, opti
 - **Crop and transform:** use the Edit tab (sliders icon). It includes Crop/Extend, Flip, Perspective, Resize, Rotate, and Transform. Crop/Extend changes the whole page; Transform works on the selected layer or selection.
 - **Journal:** use the always-visible panel on the right. Set a date, search and select tags from the dropdown or enter custom tags with Enter, and add optional notes/links. Only selected tags appear below the field. Date-like import filenames (`YYYY_MM_DD…`) set the journal date automatically from the first selected/dropped file.
 - **Save:** review your tags, notes, and links in the right panel, then click **Add to diary**. The app composites visible layers onto white, converts the drawing to WebP, writes it into the correct `img/YYYY/MM` folder, and inserts the entry into `entries.js`. An Entry saved popup offers Start new (a blank 969 × 969 canvas) or Keep editing (preserves the drawing, layers, and journal details). Saving again adds another diary entry. Publish to GitHub through your usual workflow.
+- **Show diary:** click **Show diary** in the right panel to open the configured diary's `index.html` in your default browser.
+- **VS Code:** click **Open diary in VS Code** in the right panel to open the configured diary folder for editing or publishing through GitHub.
 - **Export:** the blue export icon and journal panel's Export drawing as PNG button use a native Windows save dialog.
 
 Drafts save to disk after drawing or metadata changes and when closing the app. Drafts preserve separate layer images, names, visibility, opacity, blend modes, and clipping; on launch, choose Load last edited to restore them or Start new for a blank 969 × 969 canvas dated today. Old drafts from the basic editor are migrated as a single layer. Drafts do not restore the undo stack or unfinished modal operations. Finish editing dialogs before closing or saving.
@@ -49,6 +51,8 @@ For native integration checks, `MIU_DIARY_EDITOR_DATA_DIR` can point to an isola
 Pen pressure and your tablet's hardware behavior still need a hands-on check. Automated pen drawing uses mouse input. Desktop screenshot capture was unavailable on this computer; the bundled drawing interface was verified in a headless browser, and native startup, controls, and layered draft persistence were checked separately.
 
 Current validation: the real drawing-interface test passed a mouse-driven pen stroke, dated image import, creation of additional layers, exact layer image recovery, a 100-pixel canvas crop, a 15-degree layer rotation, Unicode notes/custom tags, WebP submission through the simulated native bridge, and fresh-page reset. No browser runtime errors occurred. Native startup exposed the expected controls and persisted a version-2 layered draft to the isolated on-disk test directory. The actual diary was not used as the destination for these tests.
+
+
 
 
 

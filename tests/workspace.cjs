@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.MIU_PLAYWRIGHT_MODULE||'playwright');
 const root=path.resolve(__dirname,'..'),ui=path.join(root,'ui');
-let draft=null,saved=null,closed=false;const errors=[];
+let draft=null,saved=null,closed=false,codeOpens=0,diaryOpens=0;const errors=[];
 const server=http.createServer((req,res)=>{const name=new URL(req.url,'http://localhost').pathname;const target=path.resolve(ui,'.'+(name==='/'?'/index.html':name));if(!target.startsWith(ui+path.sep)){res.writeHead(403);return res.end();}fs.readFile(target,(error,data)=>{if(error){res.writeHead(404);return res.end();}const types={'.html':'text/html','.js':'text/javascript','.css':'text/css','.png':'image/png','.woff2':'font/woff2'};res.setHeader('Content-Type',types[path.extname(target)]||'application/octet-stream');res.end(data);});});
 const wait=async(fn)=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(resolve=>setTimeout(resolve,100));}throw new Error('Timed out waiting for draft write');};
 (async()=>{
@@ -16,11 +16,15 @@ const wait=async(fn)=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r
    if(name==='save_draft'){draft=args.draft;return;}
    if(name==='save_entry'){saved=args;return 'img/2099/12/2099_12_31_1.webp';}
    if(name==='export_drawing')return 'test.png';
+   if(name==='open_diary_in_vscode'){codeOpens++;return;}
+   if(name==='show_diary'){diaryOpens++;return;}
   });
   await page.addInitScript(()=>{window.__TAURI__={core:{invoke:(name,args)=>window.miuInvoke(name,args)},window:{getCurrentWindow:()=>({onCloseRequested:async handler=>{window.miuCloseHandler=handler;},destroy:async()=>{window.miuTestClosed=true;}})}};});
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.locator('body > .g-root:not(.top-overlay)').waitFor();assert.equal(await page.locator('#miu-quick-save').count(),0);assert.equal(await page.locator('.miu-top-row button').count(),4);assert.equal(await page.getByRole('button',{name:'Add to diary',exact:true}).isVisible(),true);
   assert.equal(saved,null,'Opening the workspace does not save an entry');assert.equal(await page.getByRole('button',{name:'Edit journal',exact:true}).count(),0);
+  await page.getByRole('button',{name:'Open diary in VS Code',exact:true}).click();assert.equal(codeOpens,1);assert.equal(saved,null,'Opening VS Code does not save an entry');
+  await page.getByRole('button',{name:'Show diary',exact:true}).click();assert.equal(diaryOpens,1);assert.equal(saved,null,'Showing diary does not save an entry');
   const sidebar=await page.locator('#miu-journal').boundingBox(),tools=await page.locator('.kl-toolspace--left').boundingBox();assert.ok(sidebar&&tools);assert.equal(sidebar.x,1120);assert.equal(sidebar.width,320);assert.equal(tools.x,0);
   await page.locator('#miu-notes').fill('initial');await page.locator('#miu-notes').fill('');await wait(()=>draft?.project);
   assert.equal(draft.project.layers.length,1);assert.equal(draft.project.width,969);assert.equal(draft.project.height,969);const originalImage=draft.project.layers[0].image;

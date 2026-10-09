@@ -157,6 +157,107 @@ fn change_folder(storage: tauri::State<Storage>) -> Result<Option<String>, Strin
     }
     Ok(None)
 }
+#[tauri::command]
+fn show_diary(storage: tauri::State<Storage>) -> Result<(), String> {
+    let diary = {
+        let _guard = storage.gate.lock().map_err(err)?;
+        config(&storage)?.diary
+    };
+    verify_diary(&diary)?;
+    let html = fs::canonicalize(diary.join("index.html")).map_err(err)?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::ffi::OsStrExt;
+        #[link(name = "shell32")]
+        extern "system" {
+            fn ShellExecuteW(
+                window: *mut std::ffi::c_void,
+                operation: *const u16,
+                file: *const u16,
+                parameters: *const u16,
+                directory: *const u16,
+                show: i32,
+            ) -> isize;
+        }
+        // Pass the file directly to Windows; no shell command or quoting is involved.
+        let path_text = html.to_string_lossy();
+        let html = if let Some(network_path) = path_text.strip_prefix(r"\\?\UNC\") {
+            format!(r"\\{}", network_path)
+        } else {
+            path_text
+                .strip_prefix(r"\\?\")
+                .unwrap_or(&path_text)
+                .to_owned()
+        };
+        let file: Vec<u16> = std::ffi::OsStr::new(&html)
+            .encode_wide()
+            .chain(Some(0))
+            .collect();
+        let operation: Vec<u16> = "open".encode_utf16().chain(Some(0)).collect();
+        let result = unsafe {
+            ShellExecuteW(
+                std::ptr::null_mut(),
+                operation.as_ptr(),
+                file.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null(),
+                1,
+            )
+        };
+        if result <= 32 {
+            return Err(format!(
+                "Could not open the diary in your default browser (Windows error {result})."
+            ));
+        }
+        Ok(())
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = html;
+        Err("Opening the diary is currently supported on Windows.".into())
+    }
+}
+#[tauri::command]
+fn open_diary_in_vscode(storage: tauri::State<Storage>) -> Result<(), String> {
+    let diary = {
+        let _guard = storage.gate.lock().map_err(err)?;
+        config(&storage)?.diary
+    };
+    verify_diary(&diary)?;
+    let mut candidates = Vec::new();
+    for (variable, relative) in [
+        ("LOCALAPPDATA", "Programs/Microsoft VS Code/Code.exe"),
+        ("ProgramFiles", "Microsoft VS Code/Code.exe"),
+        ("ProgramFiles(x86)", "Microsoft VS Code/Code.exe"),
+    ] {
+        if let Some(base) = std::env::var_os(variable) {
+            candidates.push(PathBuf::from(base).join(relative));
+        }
+    }
+    if let Some(paths) = std::env::var_os("PATH") {
+        for directory in std::env::split_paths(&paths) {
+            candidates.push(directory.join("Code.exe"));
+            if directory.join("code.cmd").is_file() {
+                if let Some(parent) = directory.parent() {
+                    candidates.push(parent.join("Code.exe"));
+                }
+            }
+        }
+    }
+    let executable = candidates
+        .into_iter()
+        .find(|path| path.is_file())
+        .ok_or("VS Code was not found. Install VS Code and try again.")?;
+    let mut command = std::process::Command::new(executable);
+    command.arg("--reuse-window").arg(diary);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x08000000);
+    }
+    command.spawn().map_err(err)?;
+    Ok(())
+}
 struct FileLock(PathBuf);
 impl Drop for FileLock {
     fn drop(&mut self) {
@@ -313,6 +414,8 @@ fn main() {
             get_diary_source,
             save_draft,
             change_folder,
+            open_diary_in_vscode,
+            show_diary,
             save_entry,
             export_drawing
         ])
