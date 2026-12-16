@@ -1,0 +1,30 @@
+:root {
+  /* Colors strictly matching docs/example-styles.css */
+  --bg-primary: #fafaf8;
+  --bg-card: #fafaf8;
+  --bg-hover: #f0efeb;
+  --bg-active: #eeede9;
+
+  --text-primary: #111111;
+  --text-secondary: #666666;
+  --text-muted: #888888;
+  --text-light: #aaaaaa;
+  --text-lighter: #cccccc;
+
+  --border-color: #e8e8e5;
+  --border-subtle: #e0e0db;
+  --border-group: #f0efeb;
+
+  --accent-primary: #c4714a; /* Terracotta / warm rust */
+  --accent-hover: #a85834;
+
+  --dark-bg: #111111;
+  --dark-text: #fafaf8;
+
+  /* Typography */
+  --font-heading: 'Instrument Serif', serif;
+  --font-body: 'DM Sans', sans-serif;
+
+  /* Layout */
+  --max-width: 1200px;
+}

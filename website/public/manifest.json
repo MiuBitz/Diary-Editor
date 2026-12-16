@@ -1,0 +1,16 @@
+{
+  "name": "Cookie Jar Diaries",
+  "short_name": "CookieJar",
+  "description": "A visual diary for collecting your own Cookie Jars.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fafaf8",
+  "theme_color": "#c4714a",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
