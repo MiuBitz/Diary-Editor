@@ -10,28 +10,31 @@ config.autoAddCss = false;
 
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || '';
 
+const siteUrl = 'https://miubitz.github.io/Diary-Editor/';
+const description =
+  'Journal Editor is a free, open-source Windows app for making visual diary entries. Draw or import an image, add a date, tags, notes, and links, then save it straight into your diary.';
+
 export const metadata = {
-  metadataBase: new URL('https://cookiejardiaries.github.io'),
+  metadataBase: new URL(siteUrl),
   title: {
-    default: 'Cookie Jar Diaries - A Visual Journal for Personal Growth',
-    template: '%s | Cookie Jar Diaries',
+    default: 'Journal Editor - Draw it, tag it, add it to your diary',
+    template: '%s | Journal Editor',
   },
-  description:
-    'Build a visual timeline of your progress using simple images, notes, and links. Inspired by David Goggins Cookie Jar concept for unshakeable self-belief and growth tracking.',
+  description,
   keywords: [
-    'Cookie Jar Diaries',
+    'Journal Editor',
+    'Diary Editor',
+    'Visual Diary',
     'Visual Journaling',
-    'David Goggins Cookie Jar',
-    'Personal Growth Tracker',
-    'Progress Timeline',
-    'Self Appreciation Diary',
-    'Mental Toughness',
-    'Static Visual Diary',
+    'Cookie Jar Diaries',
+    'Drawing Journal',
+    'Klecks',
+    'Windows App',
     'Open Source Journal',
   ],
-  authors: [{ name: 'Miu', url: 'https://github.com/themiu' }],
+  authors: [{ name: 'Miu', url: 'https://github.com/MiuBitz' }],
   creator: 'Miu',
-  publisher: 'Cookie Jar Diaries',
+  publisher: 'MiuBitz',
   icons: {
     icon: [
       { url: `${basePath}/favicon.svg`, type: 'image/svg+xml' },
@@ -42,17 +45,16 @@ export const metadata = {
   },
   manifest: `${basePath}/manifest.json`,
   openGraph: {
-    title: 'Cookie Jar Diaries - A Visual Journal for Personal Growth',
-    description:
-      'Build a visual timeline of your progress using simple images, notes, and links. Inspired by David Goggins Cookie Jar concept.',
-    url: 'https://cookiejardiaries.github.io',
-    siteName: 'Cookie Jar Diaries',
+    title: 'Journal Editor - Draw it, tag it, add it to your diary',
+    description,
+    url: siteUrl,
+    siteName: 'Journal Editor',
     images: [
       {
-        url: '/images/hero-cookie-jar.png',
-        width: 1200,
-        height: 630,
-        alt: 'Cookie Jar Diaries Visual Overview',
+        url: 'images/workspace.png',
+        width: 1440,
+        height: 1000,
+        alt: 'The Journal Editor workspace',
       },
     ],
     locale: 'en_US',
@@ -60,40 +62,32 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Cookie Jar Diaries - A Visual Journal for Personal Growth',
-    description:
-      'Build a visual timeline of your progress using simple images, notes, and links. Inspired by David Goggins Cookie Jar concept.',
-    images: ['/images/hero-cookie-jar.png'],
+    title: 'Journal Editor - Draw it, tag it, add it to your diary',
+    description,
+    images: ['images/workspace.png'],
   },
   robots: {
     index: true,
     follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
   },
   alternates: {
-    canonical: 'https://cookiejardiaries.github.io/',
+    canonical: siteUrl,
   },
 };
 
 const jsonLdData = {
   '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Cookie Jar Diaries',
-  url: 'https://cookiejardiaries.github.io/',
-  description:
-    'A visual diary for collecting your own Cookie Jars and tracking personal growth using square images and short notes.',
+  '@type': 'SoftwareApplication',
+  name: 'Journal Editor',
+  url: siteUrl,
+  description,
   applicationCategory: 'ProductivityApplication',
-  operatingSystem: 'All',
+  operatingSystem: 'Windows',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
   author: {
     '@type': 'Person',
     name: 'Miu',
-    url: 'https://github.com/themiu',
+    url: 'https://github.com/MiuBitz',
   },
 };
 

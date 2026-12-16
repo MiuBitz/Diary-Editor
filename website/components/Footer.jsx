@@ -7,17 +7,17 @@ export default function Footer() {
       <div className="footer-inner">
         <div>
           <strong style={{ color: '#111', fontSize: '15px', marginRight: '10px' }}>
-            Cookie Jar Diaries
+            {siteConfig.title}
           </strong>
-          © {new Date().getFullYear()} — Preserve the moments future you will need the most.
+          © {new Date().getFullYear()} — {siteConfig.tagline}
         </div>
         <div style={{ display: 'flex', gap: '1.5rem' }}>
-          <a href="#about">About</a>
+          <a href="#how-it-works">How It Works</a>
           <a href="#features">Features</a>
-          <a href={siteConfig.author.diaryUrl} target="_blank" rel="noreferrer">
-            Live Demo ↗
+          <a href={siteConfig.cookieJarUrl} target="_blank" rel="noreferrer">
+            Cookie Jar Diaries ↗
           </a>
-          <a href={siteConfig.author.github} target="_blank" rel="noreferrer">
+          <a href={siteConfig.repoUrl} target="_blank" rel="noreferrer">
             GitHub ↗
           </a>
         </div>

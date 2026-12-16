@@ -3,356 +3,320 @@ import Hero from '../components/Hero';
 import { siteConfig } from '../config/site';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
-  faCookieBite,
-  faChartLine,
-  faLightbulb,
-  faImage,
-  faCheck,
-  faPalette,
-  faImages,
+  faPenNib,
   faTags,
-  faMagnifyingGlass,
-  faLink,
-  faBolt,
-  faDatabase,
-  faLock,
-  faGlobe,
-  faPlay,
+  faBookOpen,
+  faCloudArrowUp,
+  faLayerGroup,
+  faFileImport,
+  faCropSimple,
+  faFloppyDisk,
+  faShieldHalved,
+  faFileExport,
+  faFolderOpen,
+  faCheck,
+  faCookieBite,
+  faHardDrive,
+  faWrench,
+  faPalette,
 } from '@fortawesome/free-solid-svg-icons';
+
+const accent = '#c4714a';
+
+const eyebrowStyle = {
+  fontSize: '13px',
+  fontWeight: '600',
+  color: accent,
+  textTransform: 'uppercase',
+  letterSpacing: '0.05em',
+};
+const bodyStyle = { fontSize: '16px', color: '#555', lineHeight: '1.8', marginBottom: '1.25rem', fontWeight: '300' };
+const cardTextStyle = { fontSize: '15px', color: '#666', lineHeight: '1.7', fontWeight: '300' };
+const smallTextStyle = { fontSize: '14px', color: '#666', lineHeight: '1.65', fontWeight: '300' };
+
+function Icon({ icon, size = 20 }) {
+  return (
+    <div style={{ color: accent, marginBottom: '0.75rem' }}>
+      <FontAwesomeIcon icon={icon} style={{ width: `${size}px`, height: `${size}px` }} />
+    </div>
+  );
+}
+
+function SectionHeading({ eyebrow, title, intro }) {
+  return (
+    <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 3rem auto' }}>
+      <span style={eyebrowStyle}>{eyebrow}</span>
+      <h2 className="heading-lg" style={{ marginTop: '0.5rem' }}>{title}</h2>
+      {intro && <p style={{ fontSize: '16px', color: '#666', fontWeight: '300' }}>{intro}</p>}
+    </div>
+  );
+}
+
+const steps = [
+  {
+    icon: faPenNib,
+    title: '1. Draw or import',
+    text: 'Sketch on a square 969 × 969 canvas, or bring in a photo or screenshot as a layer. Drag files straight onto the workspace.',
+  },
+  {
+    icon: faTags,
+    title: '2. Add the details',
+    text: 'Set the date, pick tags or type new ones, and add optional notes and links in the journal panel on the right.',
+  },
+  {
+    icon: faBookOpen,
+    title: '3. Add to diary',
+    text: 'One click flattens your drawing to WebP, files it under img/YYYY/MM, and adds the entry to your diary’s entries.js.',
+  },
+  {
+    icon: faCloudArrowUp,
+    title: '4. Look back or publish',
+    text: 'Open your diary in the browser with Show diary, or open the folder in VS Code and push it to GitHub as usual.',
+  },
+];
+
+const features = [
+  {
+    icon: faPenNib,
+    title: 'A real drawing workspace',
+    text: 'Built on the Klecks engine: pen and eraser, stabilizer, optional pen pressure, pan and zoom, undo and redo.',
+  },
+  {
+    icon: faLayerGroup,
+    title: 'Layers',
+    text: 'Add, rename, duplicate, reorder, hide, and merge layers, with opacity and blend modes.',
+  },
+  {
+    icon: faFileImport,
+    title: 'Smart image import',
+    text: 'Import images as layers, crop them first, and let date-style filenames (YYYY_MM_DD…) fill in the entry date.',
+  },
+  {
+    icon: faCropSimple,
+    title: 'Crop and transform',
+    text: 'Crop or extend the page, then flip, rotate, resize, or reshape layers with perspective and free transform.',
+  },
+  {
+    icon: faFloppyDisk,
+    title: 'Drafts that survive',
+    text: 'Your work autosaves as you go, layers and all. Next time, choose Load last edited or start a fresh page.',
+  },
+  {
+    icon: faShieldHalved,
+    title: 'Careful with your diary',
+    text: 'Saves use a lock, safe file replacement, and a check for outside changes, so your existing entries stay intact.',
+  },
+  {
+    icon: faFileExport,
+    title: 'Export as PNG',
+    text: 'Save just the visible drawing as a PNG through the normal Windows save dialog.',
+  },
+  {
+    icon: faFolderOpen,
+    title: 'Diary shortcuts',
+    text: 'Show diary opens it in your browser. Open diary in VS Code gets you ready to edit or publish.',
+  },
+  {
+    icon: faHardDrive,
+    title: 'Runs offline',
+    text: 'A single Windows program. No browser tab, local server, or account, and nothing is uploaded anywhere.',
+  },
+];
 
 export default function HomePage() {
   return (
     <>
       <Hero />
 
-      {/* Section 1: What is a Cookie Jar? & Video Highlight */}
+      {/* About */}
       <section id="about" className="landing-section">
         <div className="container">
-          <div className="grid-2col" style={{ alignItems: 'center', marginBottom: '3.5rem' }}>
+          <div className="grid-2col" style={{ alignItems: 'center' }}>
             <div>
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#c4714a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                The Concept
-              </span>
+              <span style={eyebrowStyle}>What it is</span>
               <h2 className="heading-lg" style={{ marginTop: '0.5rem' }}>
-                What is a Cookie Jar?
+                The editor behind a visual diary
               </h2>
-              <p style={{ fontSize: '16px', color: '#555', lineHeight: '1.8', marginBottom: '1.25rem', fontWeight: '300' }}>
-                David Goggins describes a <strong>Cookie Jar</strong> as a collection of memories that prove you've overcome difficult things before.
+              <p style={bodyStyle}>
+                A visual diary is a timeline of square images with short notes, tags, and links. Making each entry by hand
+                meant drawing in one app, exporting, renaming files, and editing the diary’s data by hand.
               </p>
-              <p style={{ fontSize: '16px', color: '#555', lineHeight: '1.8', marginBottom: '1.25rem', fontWeight: '300' }}>
-                When motivation disappears, you don't need someone else to inspire you—you simply open your own Cookie Jar. This project turns that idea into a visual journal.
-              </p>
-              <p style={{ fontSize: '16px', color: '#555', lineHeight: '1.8', fontWeight: '300' }}>
-                Instead of writing long diary entries, you capture moments as simple square images with short notes. Months later, those moments become concrete evidence of your progress.
-              </p>
-            </div>
-            <div className="landing-card" style={{ background: '#f8f8f5', borderColor: '#e2e1db', textAlign: 'center', padding: '2.5rem' }}>
-              <div style={{ color: '#c4714a', marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}>
-                <FontAwesomeIcon icon={faCookieBite} style={{ width: '32px', height: '32px' }} />
-              </div>
-              <h3 className="heading-md" style={{ marginBottom: '0.75rem' }}>Evidence of Growth</h3>
-              <p style={{ fontSize: '15px', color: '#666', lineHeight: '1.7', fontWeight: '300' }}>
-                "We often forget our progress because we only remember where we are today. Preserve the moments future you will need the most."
+              <p style={bodyStyle}>
+                Journal Editor puts it all in one window: drawing tools on the left, the canvas in the middle, and the
+                journal details on the right. When the page is done, <strong>Add to diary</strong> saves it in the right
+                place, in the right format.
               </p>
             </div>
-          </div>
-
-          {/* YouTube Video Section: David Goggins Explaining Cookie Jar */}
-          <div style={{ marginTop: '2rem' }}>
-            <div style={{ textAlign: 'center', marginBottom: '1.5rem' }}>
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#c4714a', textTransform: 'uppercase', letterSpacing: '0.05em', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-                <FontAwesomeIcon icon={faPlay} style={{ width: '11px', height: '11px' }} />
-                <span>Featured Video</span>
-              </span>
-              <h3 className="heading-md" style={{ marginTop: '0.25rem' }}>
-                Watch David Goggins Explain the Cookie Jar Concept
-              </h3>
-            </div>
-            <div
-              style={{
-                position: 'relative',
-                paddingBottom: '56.25%',
-                height: 0,
-                overflow: 'hidden',
-                borderRadius: '12px',
-                border: '1px solid #e8e8e5',
-                boxShadow: '0 8px 24px rgba(0, 0, 0, 0.06)',
-                maxWidth: '900px',
-                margin: '0 auto',
-              }}
-            >
-              <iframe
-                src="https://www.youtube.com/embed/MobGYXeUlvE"
-                title="David Goggins Cookie Jar Concept Video"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                allowFullScreen
-                style={{ position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', border: 0 }}
-              />
+            <div className="landing-card" style={{ background: '#f8f8f5', borderColor: '#e2e1db', padding: '2.5rem' }}>
+              <h3 className="heading-md" style={{ marginBottom: '1rem' }}>Every entry gets</h3>
+              <ul className="feature-list" style={{ marginTop: 0 }}>
+                {['A square drawing, saved as WebP', 'A date', 'Tags you can filter by later', 'Optional notes', 'Optional links'].map((item) => (
+                  <li key={item} className="feature-list-item">
+                    <FontAwesomeIcon icon={faCheck} style={{ color: accent, width: '14px', height: '14px' }} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 2: Why use Cookie Jar Diaries? */}
-      <section id="why-cookie-jar" className="landing-section">
+      {/* How it works */}
+      <section id="how-it-works" className="landing-section">
         <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 3rem auto' }}>
-            <span style={{ fontSize: '13px', fontWeight: '600', color: '#c4714a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Key Benefits
-            </span>
-            <h2 className="heading-lg" style={{ marginTop: '0.5rem' }}>
-              Why Use Cookie Jar Diaries?
-            </h2>
-            <p style={{ fontSize: '16px', color: '#666', fontWeight: '300' }}>
-              Four reasons to start documenting your journey visually today.
+          <SectionHeading eyebrow="Workflow" title="How It Works" intro="From blank page to diary entry in four steps." />
+          <div className="grid-2col">
+            {steps.map((step) => (
+              <div key={step.title} className="landing-card">
+                <Icon icon={step.icon} size={22} />
+                <h3 className="heading-md">{step.title}</h3>
+                <p style={cardTextStyle}>{step.text}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="callout-box" style={{ marginTop: '3rem' }}>
+            <h3 className="heading-md" style={{ marginBottom: '0.5rem' }}>Keep editing or start fresh</h3>
+            <p style={{ ...cardTextStyle, color: '#555', marginBottom: 0 }}>
+              After saving, choose <strong>Start new</strong> for a blank page dated today, or <strong>Keep editing</strong> to
+              keep your layers and details and add another entry from the same drawing.
             </p>
           </div>
+        </div>
+      </section>
 
-          <div className="grid-2col">
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faChartLine} style={{ width: '22px', height: '22px' }} />
+      {/* Features */}
+      <section id="features" className="landing-section">
+        <div className="container">
+          <SectionHeading eyebrow="Everything in one window" title="Features" />
+          <div className="grid-3col">
+            {features.map((feature) => (
+              <div key={feature.title} className="landing-card">
+                <Icon icon={feature.icon} />
+                <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '0.5rem' }}>{feature.title}</h3>
+                <p style={smallTextStyle}>{feature.text}</p>
               </div>
-              <h3 className="heading-md">Track Your Growth</h3>
-              <p style={{ fontSize: '15px', color: '#666', lineHeight: '1.7', fontWeight: '300' }}>
-                Record projects, ideas, habits, sketches, workouts, achievements, or anything meaningful in a clean timeline.
-              </p>
-            </div>
-
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faCookieBite} style={{ width: '22px', height: '22px' }} />
-              </div>
-              <h3 className="heading-md">Build Your Own Cookie Jar</h3>
-              <p style={{ fontSize: '15px', color: '#666', lineHeight: '1.7', fontWeight: '300' }}>
-                Everyone has days when they feel stuck. Revisit your own journey and remember what you've already accomplished.
-              </p>
-            </div>
-
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faLightbulb} style={{ width: '22px', height: '22px' }} />
-              </div>
-              <h3 className="heading-md">Share What You've Learned</h3>
-              <p style={{ fontSize: '15px', color: '#666', lineHeight: '1.7', fontWeight: '300' }}>
-                Every entry supports tags like <em>Godot, Blender, Drawing, Fitness, Reading, Life Lessons</em> to easily filter past experiences.
-              </p>
-            </div>
-
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faImage} style={{ width: '22px', height: '22px' }} />
-              </div>
-              <h3 className="heading-md">Visual-First Journaling</h3>
-              <p style={{ fontSize: '15px', color: '#666', lineHeight: '1.7', fontWeight: '300' }}>
-                Instead of writing pages of text, every entry starts with an image. Sometimes a single picture says more than paragraphs.
-              </p>
-            </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Section 3: How It Works */}
-      <section id="how-it-works" className="landing-section">
+      {/* Your diary */}
+      <section id="your-diary" className="landing-section">
         <div className="container">
           <div className="grid-2col" style={{ alignItems: 'flex-start' }}>
             <div>
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#c4714a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Simple System
-              </span>
+              <span style={eyebrowStyle}>Own your data</span>
               <h2 className="heading-lg" style={{ marginTop: '0.5rem' }}>
-                How It Works
+                Your diary stays plain files
               </h2>
-              <p style={{ fontSize: '16px', color: '#555', lineHeight: '1.7', marginBottom: '1.5rem', fontWeight: '300' }}>
-                Each diary entry is straightforward and lightweight:
+              <p style={bodyStyle}>
+                Your diary is a static website in a folder you choose. Entries are ordinary WebP images in dated folders,
+                and their details live in a readable <code>entries.js</code> file.
               </p>
-              <ul className="feature-list">
-                <li className="feature-list-item">
-                  <FontAwesomeIcon icon={faCheck} style={{ color: '#c4714a', width: '14px', height: '14px' }} />
-                  <span>Square Image</span>
-                </li>
-                <li className="feature-list-item">
-                  <FontAwesomeIcon icon={faCheck} style={{ color: '#c4714a', width: '14px', height: '14px' }} />
-                  <span>Title & Date</span>
-                </li>
-                <li className="feature-list-item">
-                  <FontAwesomeIcon icon={faCheck} style={{ color: '#c4714a', width: '14px', height: '14px' }} />
-                  <span>Short Description</span>
-                </li>
-                <li className="feature-list-item">
-                  <FontAwesomeIcon icon={faCheck} style={{ color: '#c4714a', width: '14px', height: '14px' }} />
-                  <span>Optional Links & Tags</span>
-                </li>
-              </ul>
+              <p style={bodyStyle}>
+                Keep it private on your computer, or host it for free on GitHub Pages. Journal Editor never uploads
+                anything. You publish when you want to.
+              </p>
+              <div className="landing-card" style={{ background: '#fcfbfa', padding: '1.5rem 1.75rem' }}>
+                <pre style={{ margin: 0, fontSize: '13px', lineHeight: '1.7', color: '#444', overflowX: 'auto' }}>
+{`your-diary/
+├── index.html
+├── entries.js        ← new entries added here
+└── img/
+    └── 2026/
+        └── 12/
+            └── 2026_12_16_1.webp  ← your drawing`}
+                </pre>
+              </div>
             </div>
 
-            <div>
-              <h3 className="heading-md">Why Square Images?</h3>
-              <p style={{ fontSize: '15px', color: '#666', lineHeight: '1.7', marginBottom: '1.5rem', fontWeight: '300' }}>
-                Most memories are visual. A quick sketch, screenshot, photo, or concept art is enough to remind you of what happened. Keeping entries the same size creates a clean, consistent timeline.
+            <div className="landing-card" style={{ background: '#f8f8f5', borderColor: '#e2e1db', padding: '2.5rem' }}>
+              <Icon icon={faCookieBite} size={28} />
+              <h3 className="heading-md" style={{ marginBottom: '0.75rem' }}>Made for Cookie Jar Diaries</h3>
+              <p style={{ ...cardTextStyle, marginBottom: '1.25rem' }}>
+                Journal Editor grew out of Cookie Jar Diaries, a visual diary inspired by David Goggins’ Cookie Jar: a
+                collection of moments that remind you how far you’ve come. The editor makes adding to that jar quick enough
+                to do every day.
               </p>
-
-              <div className="landing-card" style={{ background: '#fcfbfa' }}>
-                <h4 style={{ fontSize: '16px', fontWeight: '600', marginBottom: '0.5rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <FontAwesomeIcon icon={faPalette} style={{ color: '#c4714a', width: '16px', height: '16px' }} />
-                  <span>Recommended Drawing Tool</span>
-                </h4>
-                <p style={{ fontSize: '14px', color: '#666', marginBottom: '0.75rem', fontWeight: '300' }}>
-                  For creating quick visual diary cards, try <strong>Kleki</strong>. Free, lightweight, browser-based.
-                </p>
-                <a href="https://kleki.com/" target="_blank" rel="noreferrer" style={{ color: '#c4714a', fontSize: '14px', fontWeight: '500' }}>
-                  Open Kleki (kleki.com) ↗
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                <a href={siteConfig.cookieJarUrl} target="_blank" rel="noreferrer" style={{ color: accent, fontSize: '14px', fontWeight: '500' }}>
+                  About Cookie Jar Diaries ↗
+                </a>
+                <a href={siteConfig.author.diaryUrl} target="_blank" rel="noreferrer" style={{ color: accent, fontSize: '14px', fontWeight: '500' }}>
+                  See a live diary made with it ↗
                 </a>
               </div>
             </div>
           </div>
-
-          {/* Intentionally Simple Box */}
-          <div className="callout-box" style={{ marginTop: '3rem' }}>
-            <h3 className="heading-md" style={{ marginBottom: '0.5rem' }}>Why It's Intentionally Simple</h3>
-            <p style={{ fontSize: '15px', color: '#555', lineHeight: '1.7', marginBottom: '1.25rem', fontWeight: '300' }}>
-              Cookie Jar Diaries isn't another social network. There are deliberately <strong>no likes, followers, comments, algorithms, or notifications</strong>.
-            </p>
-            <p style={{ fontSize: '15px', color: '#111', fontWeight: '500' }}>
-              Your diary should feel like you're documenting your journey—even when nobody is watching. The focus is reflection, not validation.
-            </p>
-          </div>
         </div>
       </section>
 
-      {/* Section 4: Features Grid */}
-      <section id="features" className="landing-section">
+      {/* Get started */}
+      <section id="get-started" className="landing-section">
         <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto 3rem auto' }}>
-            <span style={{ fontSize: '13px', fontWeight: '600', color: '#c4714a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-              Everything You Need
-            </span>
-            <h2 className="heading-lg" style={{ marginTop: '0.5rem' }}>
-              Features
-            </h2>
-          </div>
-
-          <div className="grid-3col">
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faImages} style={{ width: '20px', height: '20px' }} />
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '0.5rem' }}>Visual Timeline</h3>
-              <p style={{ fontSize: '14px', color: '#666', fontWeight: '300' }}>Organize entries chronologically into visual month blocks.</p>
-            </div>
-
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faTags} style={{ width: '20px', height: '20px' }} />
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '0.5rem' }}>Tag Filtering</h3>
-              <p style={{ fontSize: '14px', color: '#666', fontWeight: '300' }}>Filter entries instantly by custom tags like Blender or Fitness.</p>
-            </div>
-
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faMagnifyingGlass} style={{ width: '20px', height: '20px' }} />
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '0.5rem' }}>Search Entries</h3>
-              <p style={{ fontSize: '14px', color: '#666', fontWeight: '300' }}>Search past notes, experiences, and specific learning tips.</p>
-            </div>
-
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faLink} style={{ width: '20px', height: '20px' }} />
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '0.5rem' }}>Attach Links</h3>
-              <p style={{ fontSize: '14px', color: '#666', fontWeight: '300' }}>Attach relevant project repos, documentation, or links.</p>
-            </div>
-
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faBolt} style={{ width: '20px', height: '20px' }} />
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '0.5rem' }}>Static & Fast</h3>
-              <p style={{ fontSize: '14px', color: '#666', fontWeight: '300' }}>Zero backend, zero database. Deploy anywhere for free.</p>
-            </div>
-
-            <div className="landing-card">
-              <div style={{ color: '#c4714a', marginBottom: '0.75rem' }}>
-                <FontAwesomeIcon icon={faDatabase} style={{ width: '20px', height: '20px' }} />
-              </div>
-              <h3 style={{ fontSize: '18px', fontWeight: '600', marginBottom: '0.5rem' }}>Own Your Data</h3>
-              <p style={{ fontSize: '14px', color: '#666', fontWeight: '300' }}>Store locally or host publicly using GitHub Pages.</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 5: Privacy & Who Is This For? */}
-      <section id="privacy" className="landing-section">
-        <div className="container">
+          <SectionHeading eyebrow="Get started" title="Try Journal Editor" />
           <div className="grid-2col">
-            <div>
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#c4714a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Privacy First
-              </span>
-              <h2 className="heading-lg" style={{ marginTop: '0.5rem' }}>
-                Privacy Options
-              </h2>
-              <div style={{ marginBottom: '1.25rem' }}>
-                <h4 style={{ fontSize: '16px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.35rem' }}>
-                  <FontAwesomeIcon icon={faLock} style={{ color: '#c4714a', width: '16px', height: '16px' }} />
-                  <span>Keep It Private</span>
-                </h4>
-                <p style={{ fontSize: '14px', color: '#666', fontWeight: '300' }}>Store everything locally on your computer. Perfect for personal notes.</p>
-              </div>
-              <div>
-                <h4 style={{ fontSize: '16px', fontWeight: '600', display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '0.35rem' }}>
-                  <FontAwesomeIcon icon={faGlobe} style={{ color: '#c4714a', width: '16px', height: '16px' }} />
-                  <span>Publish It</span>
-                </h4>
-                <p style={{ fontSize: '14px', color: '#666', fontWeight: '300' }}>Host for free using GitHub Pages and share your journey with others.</p>
-              </div>
-            </div>
-
-            <div>
-              <span style={{ fontSize: '13px', fontWeight: '600', color: '#c4714a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-                Audience
-              </span>
-              <h2 className="heading-lg" style={{ marginTop: '0.5rem' }}>
-                Who Is This For?
-              </h2>
-              <p style={{ fontSize: '15px', color: '#666', marginBottom: '1rem', fontWeight: '300' }}>
-                Useful for anyone who wants to document progress visually:
-              </p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-                {['Artists', 'Game Developers', 'Designers', 'Students', 'Writers', 'Programmers', 'Fitness Enthusiasts', 'Makers', 'Lifelong Learners'].map((item) => (
-                  <span key={item} style={{ padding: '5px 12px', background: '#ffffff', border: '1px solid #e0e0db', borderRadius: '16px', fontSize: '13px', color: '#444' }}>
-                    {item}
-                  </span>
+            <div className="landing-card">
+              <Icon icon={faFolderOpen} size={22} />
+              <h3 className="heading-md">Use it</h3>
+              <ul className="feature-list">
+                {[
+                  'Windows 10 or 11 with Microsoft Edge WebView2 (already on most PCs).',
+                  'Run JournalEditor.exe. It opens maximized and ready to draw.',
+                  'Point it at your diary: Journal → Diary folder → Change folder. It remembers your choice.',
+                ].map((item) => (
+                  <li key={item} className="feature-list-item" style={{ alignItems: 'flex-start' }}>
+                    <FontAwesomeIcon icon={faCheck} style={{ color: accent, width: '14px', height: '14px', marginTop: '5px', flexShrink: 0 }} />
+                    <span>{item}</span>
+                  </li>
                 ))}
-              </div>
+              </ul>
+            </div>
+            <div className="landing-card">
+              <Icon icon={faWrench} size={22} />
+              <h3 className="heading-md">Build it from source</h3>
+              <ul className="feature-list">
+                {[
+                  'Needs Node.js and npm, Rust, Microsoft C++ Build Tools, and WebView2.',
+                  'Run build_windows.bat to build the interface and the release program.',
+                  'Built with Tauri 2 and Rust, with a modified Klecks drawing engine.',
+                ].map((item) => (
+                  <li key={item} className="feature-list-item" style={{ alignItems: 'flex-start' }}>
+                    <FontAwesomeIcon icon={faCheck} style={{ color: accent, width: '14px', height: '14px', marginTop: '5px', flexShrink: 0 }} />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Section 6: Live Demo & My Diary */}
-      <section id="my-diary" className="landing-section" style={{ background: '#f8f8f5' }}>
+      {/* Credits */}
+      <section id="credits" className="landing-section" style={{ background: '#f8f8f5' }}>
         <div className="container" style={{ textAlign: 'center', maxWidth: '750px' }}>
-          <span style={{ fontSize: '13px', fontWeight: '600', color: '#c4714a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
-            Live Experiment
-          </span>
+          <div style={{ color: accent, marginBottom: '1rem', display: 'flex', justifyContent: 'center' }}>
+            <FontAwesomeIcon icon={faPalette} style={{ width: '26px', height: '26px' }} />
+          </div>
           <h2 className="heading-lg" style={{ marginTop: '0.5rem' }}>
-            See It In Action
+            Open source, with thanks to Klecks
           </h2>
           <p style={{ fontSize: '16px', color: '#555', lineHeight: '1.7', marginBottom: '1.75rem', fontWeight: '300' }}>
-            I've been using this system for around <strong>six months</strong> to document projects, ideas, experiments, and personal growth.
+            The drawing workspace is a modified copy of{' '}
+            <a href={siteConfig.klecksUrl} target="_blank" rel="noreferrer" style={{ color: accent }}>Klecks</a>{' '}
+            (MIT license © bitbof), the open-source engine behind Kleki. Journal Editor is a separate project and is not
+            Kleki.
           </p>
           <a
-            href={siteConfig.author.diaryUrl}
+            href={siteConfig.repoUrl}
             target="_blank"
             rel="noreferrer"
             className="btn-cta btn-cta-dark"
             style={{ padding: '14px 32px', fontSize: '16px' }}
           >
-            Explore Live Demo (themiu.github.io/Miu-Diary) ↗
+            View the source on GitHub ↗
           </a>
         </div>
       </section>

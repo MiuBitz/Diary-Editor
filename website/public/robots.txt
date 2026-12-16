@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://themiu.github.io/sitemap.xml
+Sitemap: https://miubitz.github.io/Diary-Editor/sitemap.xml
