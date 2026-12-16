@@ -2,7 +2,10 @@ const isGithubActions = process.env.GITHUB_ACTIONS === 'true';
 const isProd = process.env.NODE_ENV === 'production';
 
 let repo = '';
-if (isGithubActions && isProd && process.env.GITHUB_REPOSITORY) {
+if (process.env.PAGES_REPO) {
+  // Set by scripts/build-docs.mjs when exporting into ../docs for GitHub Pages.
+  repo = process.env.PAGES_REPO;
+} else if (isGithubActions && isProd && process.env.GITHUB_REPOSITORY) {
   repo = process.env.GITHUB_REPOSITORY.replace(/.*?\//, '');
 }
 
